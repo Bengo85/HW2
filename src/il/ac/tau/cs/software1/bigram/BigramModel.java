@@ -5,7 +5,9 @@ import java.util.Locale;
 import java.util.Arrays;
 import java.io.File;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
+import java.io.FileWriter;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -156,8 +158,37 @@ public class BigramModel {
      * @pre: the method initModel was called (the language model is initialized)
      * @pre: fileName is a legal file path
      */
+
+    private void saveVoc(String fileName) throws IOException {
+        File dstFile = new File(fileName+VOC_FILE_SUFFIX);
+        BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(dstFile));
+        int length = this.mVocabulary.length;
+
+        bufferedWriter.write(String.valueOf(length)+" words"+ System.lineSeparator());
+        for (int i = 0; i < length; i++) {
+            bufferedWriter.write(String.valueOf(i)+"," + this.mVocabulary[i] + System.lineSeparator());
+        }
+        bufferedWriter.close();
+    }
+
+    private void saveCounts(String fileName) throws IOException {
+        File dstFile = new File(fileName+COUNTS_FILE_SUFFIX);
+        BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(dstFile));
+        int length = this.mVocabulary.length;
+
+        for (int i = 0; i < length; i++) {
+            for (int j = 0; j < length; j++) {
+                if (this.mBigramCounts[i][j] == 0) continue;
+
+                bufferedWriter.write(String.valueOf(i)+","+String.valueOf(j)+":" + this.mBigramCounts[i][j] + System.lineSeparator());
+            }
+        }
+        bufferedWriter.close();
+    }
+
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        saveVoc(fileName);
+        saveCounts(fileName);
     }
 
     /*
