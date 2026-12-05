@@ -29,7 +29,7 @@ public class NaiveInventory implements Inventory {
 	public float getTotalWeight() {
 		float weight = 0;
 		for (Collectible coll : collArr) {
-			weight += coll.getWeight();
+			if (coll != null) weight += coll.getWeight();
 		}
 
 		return weight;
