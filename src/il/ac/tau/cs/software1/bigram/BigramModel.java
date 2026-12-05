@@ -191,11 +191,50 @@ public class BigramModel {
         saveCounts(fileName);
     }
 
+
+    private int loadVocab(String fileName) throws IOException {
+        File srcFile = new File(fileName+VOC_FILE_SUFFIX);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(srcFile));
+        String firstLine = bufferedReader.readLine();
+        int length = Integer.parseInt(firstLine.split("\\s+")[0]);
+        this.mVocabulary = new String[length];
+
+        if (length == 0) {
+            bufferedReader.close();
+            return 0;
+        }
+
+        String line = bufferedReader.readLine();
+        for (int i = 0; i < length; i++, line=bufferedReader.readLine()) {
+            this.mVocabulary[i] = line.trim().split(",")[1];
+        }
+
+        bufferedReader.close();
+        return length;
+    }
+
+    private void loadCounts(String fileName, int length) throws IOException {
+        this.mBigramCounts = new int[length][length];
+        if (length == 0) return;
+
+        File srcFile = new File(fileName+COUNTS_FILE_SUFFIX);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(srcFile));
+        String line;
+        String[] values;
+        while ((line = bufferedReader.readLine()) != null) {
+            values = line.trim().split("[:,]");
+            this.mBigramCounts[Integer.parseInt(values[0])][Integer.parseInt(values[1])] = Integer.parseInt(values[2]);
+        }
+
+        bufferedReader.close();
+    }
+
     /*
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        int length = loadVocab(fileName);
+        loadCounts(fileName, length);
     }
 
     /*
