@@ -83,8 +83,8 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        File fromFile = new File(fileName);
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(fromFile));
+        File srcFile = new File(fileName);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(srcFile));
 
         String[] vocab = new String[MAX_VOCABULARY_SIZE];
         int i = 0;
@@ -123,8 +123,33 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        File srcFile = new File(fileName);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(srcFile));
+        int wordAmount = vocabulary.length;
+        int[][] counts = new int[wordAmount][wordAmount];
+        
+        String line;
+        while ((line = bufferedReader.readLine()) != null) {
+            String[] lineTokens = line.trim().split("\\s+");
+            for (int i = 0; i < lineTokens.length - 1; i++) {
+                String current = normalizeWord(lineTokens[i]);
+                if (current == null) continue;
+                int currentIndex = findIndex(vocabulary, current);
+                if (currentIndex == ELEMENT_NOT_FOUND) continue;
+
+                String next = normalizeWord(lineTokens[i+1]);
+                if (next == null) {
+                    i++; // We can skip the next word
+                    continue;
+                }
+                int nextIndex = findIndex(vocabulary, next);
+                if (nextIndex == ELEMENT_NOT_FOUND) continue;
+                counts[currentIndex][nextIndex]++;
+            }
+        }
+
+        bufferedReader.close();
+        return counts;
     }
 
     /*
